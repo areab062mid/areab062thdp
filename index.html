@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mixing Log Activities - Area B062 THDP | PT Mandom Indonesia Tbk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg-primary: #f5f4f0;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #eceae3;
+    --sidebar-bg: #0d1117;
+    --sidebar-border: #1e2530;
+    --sidebar-text: #c9d1d9;
+    --sidebar-muted: #6e7681;
+    --sidebar-hover: #161b22;
+    --sidebar-active: #1a2332;
+    --sidebar-accent: #2da44e;
+    --text-primary: #1a1a1a;
+    --text-secondary: #57606a;
+    --text-muted: #8b949e;
+    --border: #d0d7de;
+    --border-light: #eaeef2;
+    --accent-green: #2da44e;
+    --accent-green-light: #dafbe1;
+    --accent-green-dark: #1a7f37;
+    --accent-blue: #0969da;
+    --accent-blue-light: #ddf4ff;
+    --accent-amber: #bf8700;
+    --accent-amber-light: #fff8c5;
+    --accent-red: #cf222e;
+    --accent-red-light: #ffebe9;
+    --accent-purple: #8250df;
+    --accent-purple-light: #fbefff;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.10), 0 4px 8px rgba(0,0,0,0.06);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --sidebar-width: 260px;
+    --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  [data-theme="dark"] {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-muted: #6e7681;
+    --border: #30363d;
+    --border-light: #21262d;
+    --accent-green-light: #0d2a15;
+    --accent-blue-light: #051d4d;
+    --accent-amber-light: #2e1d00;
+    --accent-red-light: #3d0c0c;
+    --accent-purple-light: #1c0e4a;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    display: flex;
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-width);
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--sidebar-border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    z-index: 200;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    overflow: hidden;
+  }
+  .sidebar-header {
+    padding: 20px 16px 18px;
+    border-bottom: 1px solid var(--sidebar-border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 80px;
+  }
+  .sidebar-logo {
+    width: 44px; height: 44px;
+    border-radius: var(--radius-md);
+    background: #1e2a3a;
+    border: 1.5px solid #2e3d52;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; overflow: hidden;
+    cursor: pointer;
+    position: relative;
+  }
+  .sidebar-logo img { width:100%; height:100%; object-fit:cover; border-radius:8px; }
+  .sidebar-logo-placeholder {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 600;
+    color: var(--sidebar-accent);
+    letter-spacing: -1px;
+  }
+  .sidebar-title { flex: 1; min-width: 0; }
+  .sidebar-title .company-name {
+    font-size: 11.5px; font-weight: 600;
+    color: #e6edf3;
+    letter-spacing: 0.1px;
+    line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sidebar-title .area-label {
+    font-size: 10px; font-weight: 400;
+    color: var(--sidebar-muted);
+    letter-spacing: 0.3px;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .sidebar-clock {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--sidebar-border);
+    background: #0a0d12;
+  }
+  .clock-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px; font-weight: 500;
+    color: #e6edf3;
+    letter-spacing: 2px;
+  }
+  .clock-date {
+    font-size: 10.5px; color: var(--sidebar-muted);
+    margin-top: 2px; letter-spacing: 0.3px;
+  }
+  .clock-shift {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 6px;
+    background: rgba(45,164,78,0.15);
+    border: 1px solid rgba(45,164,78,0.3);
+    border-radius: 20px;
+    padding: 2px 8px;
+    font-size: 10px; font-weight: 600;
+    color: var(--sidebar-accent);
+    letter-spacing: 0.5px;
+  }
+  .shift-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--sidebar-accent);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)}
+  }
+  .sidebar-nav { flex: 1; padding: 10px 8px; overflow-y: auto; }
+  .nav-section-label {
+    font-size: 9.5px; font-weight: 600; letter-spacing: 1px;
+    color: var(--sidebar-muted); text-transform: uppercase;
+    padding: 10px 10px 4px;
+    margin-top: 4px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--sidebar-text);
+    font-size: 13px; font-weight: 400;
+    transition: var(--transition);
+    margin-bottom: 2px;
+    position: relative;
+    text-decoration: none;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--sidebar-hover); color: #e6edf3; }
+  .nav-item.active {
+    background: var(--sidebar-active);
+    color: #e6edf3;
+    font-weight: 500;
+  }
+  .nav-item.active::before {
+    content: '';
+    position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 3px; border-radius: 0 3px 3px 0;
+    background: var(--sidebar-accent);
+  }
+  .nav-icon {
+    width: 18px; height: 18px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; opacity: 0.75;
+  }
+  .nav-item.active .nav-icon, .nav-item:hover .nav-icon { opacity: 1; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--sidebar-accent);
+    color: #fff;
+    font-size: 9.5px; font-weight: 600;
+    padding: 2px 6px; border-radius: 10px;
+    line-height: 1.4;
+  }
+  .sidebar-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--sidebar-border);
+    font-size: 10px; color: var(--sidebar-muted);
+    letter-spacing: 0.3px;
+  }
+
+  /* ── MAIN CONTENT ────────────────────────────── */
+  .main {
+    margin-left: var(--sidebar-width);
+    flex: 1; min-width: 0;
+    display: flex; flex-direction: column;
+  }
+  .topbar {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 58px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .page-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+  .page-breadcrumb {
+    font-size: 12px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border);
+    background: var(--bg-secondary); color: var(--text-primary);
+    transition: var(--transition); text-decoration: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn:hover { background: var(--bg-tertiary); }
+  .btn-primary {
+    background: var(--accent-green); color: #fff;
+    border-color: var(--accent-green-dark);
+  }
+  .btn-primary:hover { background: var(--accent-green-dark); border-color: var(--accent-green-dark); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .theme-toggle {
+    width: 34px; height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text-secondary);
+    transition: var(--transition);
+  }
+  .theme-toggle:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+  .content { padding: 28px; flex: 1; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── CARDS & GRID ────────────────────────────── */
+  .card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px 14px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title {
+    font-size: 13.5px; font-weight: 600;
+    color: var(--text-primary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-body { padding: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+  /* ── STAT CARDS ──────────────────────────────── */
+  .stat-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    position: relative; overflow: hidden;
+    transition: var(--transition);
+  }
+  .stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .stat-label {
+    font-size: 11.5px; font-weight: 500; letter-spacing: 0.3px;
+    color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .stat-value {
+    font-size: 28px; font-weight: 700;
+    color: var(--text-primary); line-height: 1;
+    font-family: 'DM Mono', monospace;
+  }
+  .stat-sub {
+    font-size: 11.5px; color: var(--text-muted);
+    margin-top: 6px; display: flex; align-items: center; gap: 4px;
+  }
+  .stat-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 10.5px; font-weight: 600;
+    padding: 2px 7px; border-radius: 20px;
+  }
+  .badge-green { background: var(--accent-green-light); color: var(--accent-green-dark); }
+  .badge-amber { background: var(--accent-amber-light); color: var(--accent-amber); }
+  .badge-red { background: var(--accent-red-light); color: var(--accent-red); }
+  .badge-blue { background: var(--accent-blue-light); color: var(--accent-blue); }
+  .badge-purple { background: var(--accent-purple-light); color: var(--accent-purple); }
+  .stat-icon {
+    position: absolute; top: 16px; right: 16px;
+    width: 36px; height: 36px; border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; opacity: 0.85;
+  }
+  .icon-green { background: var(--accent-green-light); }
+  .icon-blue { background: var(--accent-blue-light); }
+  .icon-amber { background: var(--accent-amber-light); }
+  .icon-red { background: var(--accent-red-light); }
+  .icon-purple { background: var(--accent-purple-light); }
+
+  /* ── PROGRESS ────────────────────────────────── */
+  .progress-bar-wrap { background: var(--bg-tertiary); border-radius: 99px; height: 8px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 99px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+  .progress-green { background: linear-gradient(90deg, var(--accent-green), #5cb85c); }
+  .progress-amber { background: linear-gradient(90deg, #e6a817, var(--accent-amber)); }
+  .progress-red { background: linear-gradient(90deg, var(--accent-red), #e74c3c); }
+  .progress-blue { background: linear-gradient(90deg, var(--accent-blue), #4da6ff); }
+
+  /* ── FILTER BAR ──────────────────────────────── */
+  .filter-bar {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border);
+    background: var(--bg-secondary); color: var(--text-secondary);
+    transition: var(--transition);
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent-green); color: #fff;
+    border-color: var(--accent-green-dark);
+  }
+  .filter-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+  /* ── TABLE ───────────────────────────────────── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    padding: 10px 14px; text-align: left;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
+    color: var(--text-muted); text-transform: uppercase;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+    background: var(--bg-secondary);
+    position: sticky; top: 0;
+  }
+  td {
+    padding: 11px 14px; border-bottom: 1px solid var(--border-light);
+    color: var(--text-primary); vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg-primary); }
+  .td-mono { font-family: 'DM Mono', monospace; font-size: 12px; }
+  .product-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-black { background: #1a1a1a; color: #fff; }
+  [data-theme="dark"] .pill-black { background: #e6edf3; color: #0d1117; }
+  .pill-brown { background: #7b4f2e; color: #fff; }
+  .progress-cell { min-width: 120px; }
+  .progress-cell-inner { display: flex; align-items: center; gap: 8px; }
+  .progress-cell-bar { flex: 1; }
+  .progress-pct { font-size: 11.5px; font-weight: 600; min-width: 36px; text-align: right; }
+  .action-btns { display: flex; gap: 6px; }
+
+  /* ── FORM ────────────────────────────────────── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full-width { grid-column: 1 / -1; }
+  label {
+    font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    letter-spacing: 0.2px;
+  }
+  .required::after { content: ' *'; color: var(--accent-red); }
+  input[type="text"], input[type="date"], input[type="time"], input[type="number"],
+  select, textarea {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    transition: var(--transition);
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent-green);
+    box-shadow: 0 0 0 3px rgba(45,164,78,0.1);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-section {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .form-section-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+    color: var(--accent-green); text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ── STAINLESS GRID ──────────────────────────── */
+  .stainless-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .stainless-cell {
+    background: var(--bg-secondary);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 8px 8px;
+    text-align: center;
+    transition: var(--transition);
+    position: relative;
+  }
+  .stainless-cell:focus-within {
+    border-color: var(--accent-green);
+    box-shadow: 0 0 0 3px rgba(45,164,78,0.1);
+  }
+  .stainless-num {
+    font-size: 9.5px; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px;
+  }
+  .stainless-input {
+    width: 100%; border: none !important; box-shadow: none !important;
+    text-align: center; font-family: 'DM Mono', monospace;
+    font-size: 14px; font-weight: 500;
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    padding: 0 !important;
+  }
+  .stainless-input::placeholder { color: var(--text-muted); font-size: 13px; }
+  .stainless-unit { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+  .stainless-status {
+    position: absolute; top: 4px; right: 4px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--border);
+  }
+  .stainless-status.ok { background: var(--accent-green); }
+  .stainless-status.low { background: var(--accent-amber); }
+  .stainless-status.over { background: var(--accent-red); }
+  .stainless-summary {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-top: 12px;
+    display: flex; gap: 20px; flex-wrap: wrap;
+  }
+  .stainless-sum-item { text-align: center; }
+  .stainless-sum-val { font-size: 18px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .stainless-sum-label { font-size: 10px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.3px; }
+
+  /* ── IMAGE UPLOAD ────────────────────────────── */
+  .image-upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    background: var(--bg-primary);
+    position: relative; overflow: hidden;
+  }
+  .image-upload-zone:hover, .image-upload-zone.drag-over {
+    border-color: var(--accent-green);
+    background: var(--accent-green-light);
+  }
+  .image-upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .image-previews {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 10px;
+  }
+  .image-preview {
+    width: 80px; height: 80px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    object-fit: cover; position: relative;
+    overflow: hidden;
+  }
+  .image-preview-wrap { position: relative; }
+  .image-preview-wrap .remove-img {
+    position: absolute; top: -4px; right: -4px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent-red); color: #fff;
+    font-size: 10px; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; z-index: 1;
+  }
+
+  /* ── SETTINGS ────────────────────────────────── */
+  .settings-section {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .settings-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 13px; font-weight: 700;
+    color: var(--text-primary);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .settings-body { padding: 20px; }
+  .settings-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-label { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+  .settings-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+  .toggle-switch {
+    position: relative; width: 42px; height: 24px; cursor: pointer;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-track {
+    position: absolute; inset: 0;
+    background: var(--border); border-radius: 99px;
+    transition: 0.3s;
+  }
+  .toggle-track::after {
+    content: ''; position: absolute;
+    left: 3px; top: 3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: white; transition: 0.3s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  input:checked + .toggle-track { background: var(--accent-green); }
+  input:checked + .toggle-track::after { transform: translateX(18px); }
+  .logo-upload-area {
+    width: 100px; height: 100px;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-lg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; transition: var(--transition);
+    position: relative; overflow: hidden;
+    background: var(--bg-primary);
+  }
+  .logo-upload-area:hover { border-color: var(--accent-green); background: var(--accent-green-light); }
+  .logo-upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .logo-upload-area img { width:100%; height:100%; object-fit:contain; }
+  .color-swatch-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .color-swatch {
+    width: 28px; height: 28px; border-radius: 50%;
+    cursor: pointer; border: 3px solid transparent;
+    transition: var(--transition);
+  }
+  .color-swatch.selected { border-color: var(--text-primary); }
+
+  /* ── CHART CONTAINERS ────────────────────────── */
+  .chart-container { position: relative; height: 260px; }
+  .chart-container-lg { position: relative; height: 320px; }
+
+  /* ── ANOMALY BADGE ───────────────────────────── */
+  .anomaly-flag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--accent-red-light); color: var(--accent-red);
+    border: 1px solid rgba(207,34,46,0.2);
+    border-radius: 20px; padding: 2px 8px;
+    font-size: 10.5px; font-weight: 600;
+  }
+  .normal-flag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--accent-green-light); color: var(--accent-green-dark);
+    border: 1px solid rgba(45,164,78,0.2);
+    border-radius: 20px; padding: 2px 8px;
+    font-size: 10.5px; font-weight: 600;
+  }
+
+  /* ── MODAL ───────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+    z-index: 500; display: none;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    max-width: 640px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    animation: modal-in 0.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  @keyframes modal-in {
+    from { transform: scale(0.96) translateY(10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+  .modal-close {
+    width: 30px; height: 30px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted); font-size: 16px;
+    transition: var(--transition);
+  }
+  .modal-close:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+  .modal-body { padding: 20px 24px; }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; justify-content: flex-end;
+  }
+
+  /* ── TOAST ───────────────────────────────────── */
+  .toast-container {
+    position: fixed; bottom: 24px; right: 24px;
+    z-index: 600; display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; min-width: 280px;
+    animation: toast-in 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  @keyframes toast-in { from{transform:translateX(20px);opacity:0} to{transform:translateX(0);opacity:1} }
+  .toast-icon { font-size: 16px; }
+  .toast-text { flex: 1; }
+  .toast-title { font-weight: 600; color: var(--text-primary); }
+  .toast-sub { font-size: 11.5px; color: var(--text-muted); }
+
+  /* ── EMPTY STATE ─────────────────────────────── */
+  .empty-state {
+    text-align: center; padding: 48px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state-title { font-size: 14px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+  .empty-state-desc { font-size: 12.5px; }
+
+  /* ── RESPONSIVE ──────────────────────────────── */
+  @media (max-width: 1024px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .stainless-grid { grid-template-columns: repeat(4, 1fr); }
+    .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ── MISC ────────────────────────────────────── */
+  .divider { height: 1px; background: var(--border-light); margin: 20px 0; }
+  .text-green { color: var(--accent-green); }
+  .text-amber { color: var(--accent-amber); }
+  .text-red { color: var(--accent-red); }
+  .text-blue { color: var(--accent-blue); }
+  .text-muted { color: var(--text-muted); }
+  .fw-600 { font-weight: 600; }
+  .flex-center { display: flex; align-items: center; gap: 8px; }
+  .mb-16 { margin-bottom: 16px; }
+  .mb-20 { margin-bottom: 20px; }
+  .inline-info {
+    background: var(--accent-blue-light); color: var(--accent-blue);
+    border: 1px solid rgba(9,105,218,0.2);
+    border-radius: var(--radius-sm); padding: 8px 14px;
+    font-size: 12px; margin-bottom: 14px;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-head-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+  .avg-indicator {
+    background: var(--accent-amber-light);
+    border: 1px solid rgba(191,135,0,0.2);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px; font-size: 12px;
+    color: var(--accent-amber); font-weight: 600;
+  }
+  .tab-bar { display: flex; gap: 2px; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+  .tab-item {
+    padding: 9px 16px; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    transition: var(--transition);
+  }
+  .tab-item:hover { color: var(--text-primary); }
+  .tab-item.active { color: var(--accent-green); border-bottom-color: var(--accent-green); }
+  .logbook-row-detail {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin: 8px 0;
+  }
+  [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
+    background: #0d1117;
+    border-color: #30363d;
+    color: #e6edf3;
+  }
+  [data-theme="dark"] option { background: #161b22; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo" id="sidebarLogoWrap" onclick="document.getElementById('logoInputSidebar').click()" title="Klik untuk ubah logo">
+      <div class="sidebar-logo-placeholder" id="logoPlaceholder">M</div>
+      <img id="sidebarLogoImg" style="display:none" src="" alt="Logo">
+    </div>
+    <div class="sidebar-title">
+      <div class="company-name" id="sidebarCompanyName">PT Mandom Indonesia Tbk</div>
+      <div class="area-label" id="sidebarAreaLabel">Mixing-Log Activities · Area B062 THDP</div>
+    </div>
+    <input type="file" id="logoInputSidebar" accept="image/*" style="display:none" onchange="handleLogoChange(event)">
+  </div>
+
+  <div class="sidebar-clock">
+    <div class="clock-time" id="clockTime">00:00:00</div>
+    <div class="clock-date" id="clockDate">—</div>
+    <div class="clock-shift" id="clockShift"><div class="shift-dot"></div><span id="shiftLabel">Mendeteksi Shift...</span></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Utama</div>
+    <button class="nav-item active" data-page="dashboard" onclick="navigate('dashboard',this)">
+      <span class="nav-icon">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </span>
+      Dashboard
+    </button>
+    <button class="nav-item" data-page="input" onclick="navigate('input',this)">
+      <span class="nav-icon">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      Input Data Mixing
+      <span class="nav-badge" id="formDraftBadge" style="display:none">Draft</span>
+    </button>
+    <button class="nav-item" data-page="logbook" onclick="navigate('logbook',this)">
+      <span class="nav-icon">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h10"/><path d="M17 17l2 2 4-4" stroke-width="2"/></svg>
+      </span>
+      Logbook
+      <span class="nav-badge" id="logbookCount">0</span>
+    </button>
+
+    <div class="nav-section-label">Analisis</div>
+    <button class="nav-item" data-page="trend" onclick="navigate('trend',this)">
+      <span class="nav-icon">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </span>
+      Tren Mixing
+    </button>
+
+    <div class="nav-section-label">Sistem</div>
+    <button class="nav-item" data-page="settings" onclick="navigate('settings',this)">
+      <span class="nav-icon">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </span>
+      Pengaturan
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    v1.0.0 · Area B062 THDP · Internal System
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="page-breadcrumb">
+        <span>B062 THDP</span>
+        <span>›</span>
+        <span id="topbarPageName" style="color:var(--text-primary);font-weight:500;">Dashboard</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-sm" onclick="exportData()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+      <button class="btn btn-primary btn-sm" onclick="navigate('input',document.querySelector('[data-page=input]'))">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Input Baru
+      </button>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle tema">
+        <svg id="themeIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ══════════════════════════════ DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="filter-bar">
+        <button class="filter-btn" onclick="filterAll('product','all',this)">Semua Produk</button>
+        <button class="filter-btn active" onclick="filterAll('product','BLACK',this)">THDP Black</button>
+        <button class="filter-btn" onclick="filterAll('product','BROWN',this)">THDP Brown</button>
+        <div class="filter-sep"></div>
+        <button class="filter-btn active" onclick="filterAll('period','7d',this)">7 Hari</button>
+        <button class="filter-btn" onclick="filterAll('period','1m',this)">1 Bulan</button>
+        <button class="filter-btn" onclick="filterAll('period','6m',this)">6 Bulan</button>
+        <button class="filter-btn" onclick="filterAll('period','12m',this)">12 Bulan</button>
+      </div>
+
+      <div class="grid-4" id="dashboardStats">
+        <div class="stat-card">
+          <div class="stat-icon icon-green">📦</div>
+          <div class="stat-label">Total Batch</div>
+          <div class="stat-value" id="statTotalBatch">0</div>
+          <div class="stat-sub"><span class="stat-badge badge-green" id="statBatchPeriod">periode ini</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-blue">⚖️</div>
+          <div class="stat-label">Total Berat</div>
+          <div class="stat-value" id="statTotalBerat">0<span style="font-size:14px;font-weight:400"> kg</span></div>
+          <div class="stat-sub"><span class="stat-badge badge-blue">Seluruh stainless</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-amber">🎯</div>
+          <div class="stat-label">Rata-rata/Batch</div>
+          <div class="stat-value" id="statAvgBatch">0<span style="font-size:14px;font-weight:400"> kg</span></div>
+          <div class="stat-sub"><span class="stat-badge badge-amber">Target: 38–40 kg</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-red">⚠️</div>
+          <div class="stat-label">Temuan Abnormal</div>
+          <div class="stat-value" id="statAnomaly">0</div>
+          <div class="stat-sub"><span class="stat-badge badge-red">Perlu perhatian</span></div>
+        </div>
+      </div>
+
+      <!-- Product Progress -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <div style="width:10px;height:10px;border-radius:50%;background:#1a1a1a"></div>
+              Progress THDP Black
+            </div>
+            <span class="stat-badge badge-green" id="progressBlackPct">0%</span>
+          </div>
+          <div class="card-body">
+            <div class="progress-bar-wrap mb-16">
+              <div class="progress-bar progress-green" id="progressBlackBar" style="width:0%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)">
+              <div>
+                <div style="font-weight:600;font-size:18px;color:var(--text-primary);font-family:'DM Mono',monospace" id="pbBlackBatch">0</div>
+                <div>Batch Completed</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-weight:600;font-size:18px;color:var(--text-primary);font-family:'DM Mono',monospace" id="pbBlackKg">0 kg</div>
+                <div>Total Berat</div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div style="font-size:12px;color:var(--text-muted)">Target: <span style="font-weight:600;color:var(--text-primary)" id="pbBlackTarget">–</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <div style="width:10px;height:10px;border-radius:50%;background:#7b4f2e"></div>
+              Progress THDP Brown
+            </div>
+            <span class="stat-badge badge-amber" id="progressBrownPct">0%</span>
+          </div>
+          <div class="card-body">
+            <div class="progress-bar-wrap mb-16">
+              <div class="progress-bar progress-amber" id="progressBrownBar" style="width:0%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)">
+              <div>
+                <div style="font-weight:600;font-size:18px;color:var(--text-primary);font-family:'DM Mono',monospace" id="pbBrownBatch">0</div>
+                <div>Batch Completed</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-weight:600;font-size:18px;color:var(--text-primary);font-family:'DM Mono',monospace" id="pbBrownKg">0 kg</div>
+                <div>Total Berat</div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div style="font-size:12px;color:var(--text-muted)">Target: <span style="font-weight:600;color:var(--text-primary)" id="pbBrownTarget">–</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="card mb-20">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Tren Produksi Mixing
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted)">kg per batch</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            <canvas id="dashboardChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aktivitas Terbaru -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Aktivitas Terbaru
+          </div>
+          <button class="btn btn-sm" onclick="navigate('logbook',document.querySelector('[data-page=logbook]'))">Lihat Semua →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Shift</th>
+                <th>No. LOT</th>
+                <th>Produk</th>
+                <th>Batch</th>
+                <th>Ketua Regu</th>
+                <th>Berat Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentTableBody">
+              <tr><td colspan="8"><div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-title">Belum ada data</div><div class="empty-state-desc">Input data mixing pertama untuk melihat aktivitas</div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ INPUT PAGE -->
+    <div class="page" id="page-input">
+      <div class="inline-info">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Pastikan semua data diisi dengan benar sebelum menyimpan. Berat ideal per stainless: <strong>1.90 – 2.00 kg</strong></span>
+      </div>
+
+      <!-- FORM SECTION A: Informasi Umum -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          A — Informasi Umum
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="required">Tanggal Mixing</label>
+            <input type="date" id="f_tanggal">
+          </div>
+          <div class="form-group">
+            <label class="required">Shift</label>
+            <select id="f_shift">
+              <option value="">— Pilih Shift —</option>
+              <option value="Shift I (06:00–14:00)">Shift I · 06:00 – 14:00</option>
+              <option value="Shift II (14:00–22:00)">Shift II · 14:00 – 22:00</option>
+              <option value="Shift III (22:00–06:00)">Shift III · 22:00 – 06:00</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="required">Jenis Produk</label>
+            <select id="f_produk" onchange="updateLotPrefix()">
+              <option value="">— Pilih Produk —</option>
+              <option value="THDP Black">THDP Black</option>
+              <option value="THDP Brown">THDP Brown</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="required">No. LOT</label>
+            <input type="text" id="f_lot" placeholder="cth. BLK-2025-001">
+          </div>
+          <div class="form-group">
+            <label class="required">Jenis Batch</label>
+            <select id="f_batch">
+              <option value="">— Pilih Batch —</option>
+              <option value="I">Batch I</option>
+              <option value="II">Batch II</option>
+              <option value="III">Batch III</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="required">Waktu Mulai</label>
+            <input type="time" id="f_waktu_mulai">
+          </div>
+          <div class="form-group">
+            <label class="required">Waktu Selesai</label>
+            <input type="time" id="f_waktu_selesai">
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM SECTION B: Personil -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          B — Data Personil
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="required">Ketua Regu</label>
+            <input type="text" id="f_ketua" placeholder="Nama ketua regu">
+          </div>
+          <div class="form-group">
+            <label>Operator 1</label>
+            <input type="text" id="f_op1" placeholder="Nama operator 1">
+          </div>
+          <div class="form-group">
+            <label>Operator 2</label>
+            <input type="text" id="f_op2" placeholder="Nama operator 2">
+          </div>
+          <div class="form-group">
+            <label>Operator 3</label>
+            <input type="text" id="f_op3" placeholder="Nama operator 3">
+          </div>
+          <div class="form-group">
+            <label>Operator 4</label>
+            <input type="text" id="f_op4" placeholder="Nama operator 4">
+          </div>
+          <div class="form-group">
+            <label>Operator 5</label>
+            <input type="text" id="f_op5" placeholder="Nama operator 5">
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM SECTION C: Hasil Mixing -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+          C — Hasil Mixing Stainless (Target: 1.90 – 2.00 kg/pcs)
+        </div>
+        <div class="avg-indicator mb-16" id="stainlessAvgDisplay">Rata-rata: — kg | Total: — kg</div>
+        <div class="stainless-grid" id="stainlessGrid"></div>
+        <div class="stainless-summary">
+          <div class="stainless-sum-item">
+            <div class="stainless-sum-val text-green" id="ssTotal">0.00</div>
+            <div class="stainless-sum-label">TOTAL BERAT (kg)</div>
+          </div>
+          <div class="stainless-sum-item">
+            <div class="stainless-sum-val" id="ssAvg">0.00</div>
+            <div class="stainless-sum-label">RATA-RATA (kg)</div>
+          </div>
+          <div class="stainless-sum-item">
+            <div class="stainless-sum-val text-green" id="ssOk">0</div>
+            <div class="stainless-sum-label">SESUAI TARGET</div>
+          </div>
+          <div class="stainless-sum-item">
+            <div class="stainless-sum-val text-amber" id="ssLow">0</div>
+            <div class="stainless-sum-label">DI BAWAH TARGET</div>
+          </div>
+          <div class="stainless-sum-item">
+            <div class="stainless-sum-val text-red" id="ssOver">0</div>
+            <div class="stainless-sum-label">DI ATAS TARGET</div>
+          </div>
+          <div class="stainless-sum-item">
+            <div class="stainless-sum-val" id="ssFilled">0</div>
+            <div class="stainless-sum-label">TERISI / 20</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM SECTION D: Keterangan & Temuan -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          D — Keterangan & Temuan Abnormal
+        </div>
+        <div class="form-group mb-16">
+          <label>Keterangan / Temuan Abnormal</label>
+          <textarea id="f_keterangan" placeholder="Isi jika ada temuan abnormal, deviasi proses, atau catatan penting lainnya..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Dokumentasi Foto (opsional)</label>
+          <div class="image-upload-zone" id="uploadZone">
+            <input type="file" accept="image/*" multiple id="f_images" onchange="handleImages(event)">
+            <div id="uploadPrompt">
+              <div style="font-size:24px;margin-bottom:6px;opacity:0.4">📷</div>
+              <div style="font-size:13px;font-weight:500;color:var(--text-secondary)">Klik atau drag foto ke sini</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px">JPG, PNG, WEBP — Maks. 5 file</div>
+            </div>
+          </div>
+          <div class="image-previews" id="imagePreviews"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:flex-end">
+        <button class="btn" onclick="resetForm()">Reset Form</button>
+        <button class="btn btn-primary" onclick="saveData()" style="padding:10px 24px;font-size:14px">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Simpan Data Mixing
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ LOGBOOK PAGE -->
+    <div class="page" id="page-logbook">
+      <div class="filter-bar">
+        <input type="text" id="logbookSearch" placeholder="Cari LOT, ketua, produk..." style="max-width:240px" oninput="renderLogbook()">
+        <select id="logbookFilterProd" onchange="renderLogbook()" style="max-width:160px">
+          <option value="">Semua Produk</option>
+          <option value="THDP Black">THDP Black</option>
+          <option value="THDP Brown">THDP Brown</option>
+        </select>
+        <select id="logbookFilterShift" onchange="renderLogbook()" style="max-width:160px">
+          <option value="">Semua Shift</option>
+          <option>Shift I (06:00–14:00)</option>
+          <option>Shift II (14:00–22:00)</option>
+          <option>Shift III (22:00–06:00)</option>
+        </select>
+        <select id="logbookFilterBatch" onchange="renderLogbook()" style="max-width:130px">
+          <option value="">Semua Batch</option>
+          <option>I</option><option>II</option><option>III</option>
+        </select>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn-sm" onclick="exportData()">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+            Logbook Mixing — Area B062
+          </div>
+          <span style="font-size:12px;color:var(--text-muted)" id="logbookCountLabel">0 entri</span>
+        </div>
+        <div class="table-wrap" style="max-height:600px;overflow-y:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Tanggal</th>
+                <th>Shift</th>
+                <th>No. LOT</th>
+                <th>Produk</th>
+                <th>Batch</th>
+                <th>Ketua Regu</th>
+                <th>Waktu</th>
+                <th>Berat Total</th>
+                <th>Stainless</th>
+                <th>Progress</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="logbookTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ TREND PAGE -->
+    <div class="page" id="page-trend">
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterTrend('7d',this)">7 Hari</button>
+        <button class="filter-btn" onclick="filterTrend('1m',this)">1 Bulan</button>
+        <button class="filter-btn" onclick="filterTrend('6m',this)">6 Bulan</button>
+        <button class="filter-btn" onclick="filterTrend('12m',this)">12 Bulan</button>
+        <div class="filter-sep"></div>
+        <button class="filter-btn active" onclick="filterTrendProd('all',this)">Semua</button>
+        <button class="filter-btn" onclick="filterTrendProd('BLACK',this)">Black</button>
+        <button class="filter-btn" onclick="filterTrendProd('BROWN',this)">Brown</button>
+      </div>
+
+      <div class="grid-4 mb-20">
+        <div class="stat-card">
+          <div class="stat-icon icon-green">📊</div>
+          <div class="stat-label">Total Batch</div>
+          <div class="stat-value" id="trendStatBatch">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-blue">⚖️</div>
+          <div class="stat-label">Total Produksi</div>
+          <div class="stat-value" id="trendStatKg">0<span style="font-size:14px"> kg</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-amber">📈</div>
+          <div class="stat-label">Avg per Batch</div>
+          <div class="stat-value" id="trendStatAvg">0<span style="font-size:14px"> kg</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-red">🔍</div>
+          <div class="stat-label">Anomali</div>
+          <div class="stat-value" id="trendStatAnom">0</div>
+        </div>
+      </div>
+
+      <div class="card mb-20">
+        <div class="card-header">
+          <div class="card-title">Tren Berat Total per Batch</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-container-lg"><canvas id="trendChart1"></canvas></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Distribusi Produk</div></div>
+          <div class="card-body"><div class="chart-container"><canvas id="trendChart2"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Distribusi per Shift</div></div>
+          <div class="card-body"><div class="chart-container"><canvas id="trendChart3"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+
+      <div class="settings-section">
+        <div class="settings-header">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          Branding & Identitas
+        </div>
+        <div class="settings-body">
+          <div class="settings-row" style="align-items:flex-start">
+            <div>
+              <div class="settings-label">Logo Perusahaan</div>
+              <div class="settings-desc">Upload logo untuk ditampilkan di sidebar. Format: PNG, JPG, max 2MB.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="logo-upload-area" onclick="document.getElementById('logoInputSettings').click()">
+                <div id="logoSettingsPlaceholder">
+                  <div style="font-size:24px;opacity:0.3">🏭</div>
+                  <div style="font-size:10px;color:var(--text-muted);margin-top:4px">Upload Logo</div>
+                </div>
+                <img id="logoSettingsPreview" style="display:none;width:100%;height:100%;object-fit:contain;border-radius:8px" src="" alt="">
+                <input type="file" id="logoInputSettings" accept="image/*" onchange="handleLogoChange(event)" style="display:none">
+              </div>
+              <button class="btn btn-sm" onclick="removeLogo()" style="color:var(--accent-red)">Hapus Logo</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Nama Perusahaan</div>
+              <div class="settings-desc">Nama yang tampil di sidebar header</div>
+            </div>
+            <input type="text" id="settCompanyName" value="PT Mandom Indonesia Tbk" style="max-width:260px" oninput="updateSidebarInfo()">
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Label Area</div>
+              <div class="settings-desc">Deskripsi area yang tampil di bawah nama</div>
+            </div>
+            <input type="text" id="settAreaLabel" value="Mixing-Log Activities · Area B062 THDP" style="max-width:260px" oninput="updateSidebarInfo()">
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-header">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          Pengaturan Target & Proses
+        </div>
+        <div class="settings-body">
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Berat Ideal Stainless (min)</div>
+              <div class="settings-desc">Batas bawah berat per stainless (kg)</div>
+            </div>
+            <input type="number" id="settWeightMin" value="1.90" step="0.01" min="0" style="max-width:100px" oninput="saveSettings()">
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Berat Ideal Stainless (max)</div>
+              <div class="settings-desc">Batas atas berat per stainless (kg)</div>
+            </div>
+            <input type="number" id="settWeightMax" value="2.00" step="0.01" min="0" style="max-width:100px" oninput="saveSettings()">
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Target Batch (THDP Black)</div>
+              <div class="settings-desc">Target jumlah batch per periode (bulanan)</div>
+            </div>
+            <input type="number" id="settTargetBlack" value="30" min="1" style="max-width:100px" oninput="saveSettings()">
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Target Batch (THDP Brown)</div>
+              <div class="settings-desc">Target jumlah batch per periode (bulanan)</div>
+            </div>
+            <input type="number" id="settTargetBrown" value="20" min="1" style="max-width:100px" oninput="saveSettings()">
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Jam Mulai Shift I</div>
+              <div class="settings-desc">Default: 06:00</div>
+            </div>
+            <input type="time" id="settShift1Start" value="06:00" style="max-width:120px" oninput="saveSettings()">
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Jam Mulai Shift II</div>
+              <div class="settings-desc">Default: 14:00</div>
+            </div>
+            <input type="time" id="settShift2Start" value="14:00" style="max-width:120px" oninput="saveSettings()">
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Jam Mulai Shift III</div>
+              <div class="settings-desc">Default: 22:00</div>
+            </div>
+            <input type="time" id="settShift3Start" value="22:00" style="max-width:120px" oninput="saveSettings()">
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-header">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75-1.06 3-2.94a3 3 0 0 0 3-2.94 3 3 0 0 0 2-2.8 3 3 0 0 0-2-5.3 3 3 0 0 0-3.5-3 3 3 0 0 0-5 0 3 3 0 0 0-3.5 3 3 3 0 0 0-2 5.3 3 3 0 0 0 2 2.8 3 3 0 0 0 3 2.94c.25 1.88 1.5 2.94 3 2.94z"/></svg>
+          Tampilan & Tema
+        </div>
+        <div class="settings-body">
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Mode Gelap</div>
+              <div class="settings-desc">Aktifkan tampilan dark mode untuk area gelap & font kontras</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="settDarkMode" onchange="toggleTheme()">
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-header">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          Data & Reset
+        </div>
+        <div class="settings-body">
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Hapus Semua Data Logbook</div>
+              <div class="settings-desc" style="color:var(--accent-red)">Tindakan ini tidak dapat diurungkan.</div>
+            </div>
+            <button class="btn btn-sm" onclick="clearAllData()" style="color:var(--accent-red);border-color:var(--accent-red)">Hapus Semua Data</button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Export Semua Data</div>
+              <div class="settings-desc">Download semua data logbook dalam format CSV</div>
+            </div>
+            <button class="btn btn-sm" onclick="exportData()">Export CSV</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- MODAL: Detail Logbook -->
+<div class="modal-overlay" id="modalDetail">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Detail Mixing</div>
+      <button class="modal-close" onclick="closeModal('modalDetail')">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modalDetail')">Tutup</button>
+      <button class="btn btn-primary" onclick="deleteFromModal()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        Hapus Entri
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let mixingData = JSON.parse(localStorage.getItem('mandom_mixing') || '[]');
+let settings = JSON.parse(localStorage.getItem('mandom_settings') || '{}');
+let uploadedImages = [];
+let currentModalId = null;
+let dashChart = null, trendChart1Inst = null, trendChart2Inst = null, trendChart3Inst = null;
+let activeProdFilter = 'BLACK', activePeriodFilter = '7d';
+let trendPeriod = '7d', trendProd = 'all';
+
+const defaultSettings = {
+  weightMin: 1.90, weightMax: 2.00,
+  targetBlack: 30, targetBrown: 20,
+  shift1: '06:00', shift2: '14:00', shift3: '22:00',
+  darkMode: false,
+  companyName: 'PT Mandom Indonesia Tbk',
+  areaLabel: 'Mixing-Log Activities · Area B062 THDP',
+  logoUrl: ''
+};
+settings = Object.assign({}, defaultSettings, settings);
+
+// ═══════════════════════════════════════════════════════════════
+// CLOCK & SHIFT
+// ═══════════════════════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clockTime').textContent = `${h}:${m}:${s}`;
+  const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  document.getElementById('clockDate').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  const totalMins = now.getHours()*60 + now.getMinutes();
+  const s1 = timeToMins(settings.shift1), s2 = timeToMins(settings.shift2), s3 = timeToMins(settings.shift3);
+  let shiftName = '';
+  if (totalMins >= s1 && totalMins < s2) shiftName = 'SHIFT I';
+  else if (totalMins >= s2 && totalMins < s3) shiftName = 'SHIFT II';
+  else shiftName = 'SHIFT III';
+  document.getElementById('shiftLabel').textContent = shiftName;
+}
+function timeToMins(t) { const [h,m] = t.split(':').map(Number); return h*60+m; }
+setInterval(updateClock, 1000); updateClock();
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+const pageNames = { dashboard:'Dashboard', input:'Input Data Mixing', logbook:'Logbook', trend:'Tren Mixing', settings:'Pengaturan' };
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('topbarPageName').textContent = pageNames[page] || page;
+  if(page === 'dashboard') renderDashboard();
+  if(page === 'logbook') renderLogbook();
+  if(page === 'trend') renderTrend();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STAINLESS GRID BUILDER
+// ═══════════════════════════════════════════════════════════════
+function buildStainlessGrid() {
+  const grid = document.getElementById('stainlessGrid');
+  grid.innerHTML = '';
+  for(let i=1; i<=20; i++) {
+    grid.innerHTML += `
+      <div class="stainless-cell" id="scell-${i}">
+        <div class="stainless-num">STL ${String(i).padStart(2,'0')}</div>
+        <div class="stainless-status" id="sstatus-${i}"></div>
+        <input type="number" class="stainless-input" id="stl-${i}" placeholder="0.00"
+          step="0.01" min="0" max="5" oninput="updateStainlessSummary()">
+        <div class="stainless-unit">kg</div>
+      </div>`;
+  }
+}
+buildStainlessGrid();
+
+function updateStainlessSummary() {
+  const min = parseFloat(settings.weightMin) || 1.90;
+  const max = parseFloat(settings.weightMax) || 2.00;
+  let total=0, count=0, ok=0, low=0, over=0;
+  for(let i=1;i<=20;i++) {
+    const v = parseFloat(document.getElementById('stl-'+i)?.value);
+    const cell = document.getElementById('scell-'+i);
+    const dot = document.getElementById('sstatus-'+i);
+    if(!isNaN(v) && v>0) {
+      total += v; count++;
+      if(v >= min && v <= max) { ok++; dot.className='stainless-status ok'; cell.style.borderColor='var(--accent-green)'; }
+      else if(v < min) { low++; dot.className='stainless-status low'; cell.style.borderColor='var(--accent-amber)'; }
+      else { over++; dot.className='stainless-status over'; cell.style.borderColor='var(--accent-red)'; }
+    } else { dot.className='stainless-status'; cell.style.borderColor=''; }
+  }
+  const avg = count>0 ? total/count : 0;
+  document.getElementById('ssTotal').textContent = total.toFixed(2);
+  document.getElementById('ssAvg').textContent = avg.toFixed(2);
+  document.getElementById('ssOk').textContent = ok;
+  document.getElementById('ssLow').textContent = low;
+  document.getElementById('ssOver').textContent = over;
+  document.getElementById('ssFilled').textContent = count;
+  document.getElementById('stainlessAvgDisplay').textContent = `Rata-rata: ${avg.toFixed(2)} kg | Total: ${total.toFixed(2)} kg | Terisi: ${count}/20`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// IMAGE HANDLING
+// ═══════════════════════════════════════════════════════════════
+function handleImages(evt) {
+  const files = Array.from(evt.target.files).slice(0,5);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      uploadedImages.push(e.target.result);
+      renderImagePreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderImagePreviews() {
+  const container = document.getElementById('imagePreviews');
+  container.innerHTML = uploadedImages.map((src,i)=>`
+    <div class="image-preview-wrap">
+      <img class="image-preview" src="${src}" alt="Foto ${i+1}">
+      <button class="remove-img" onclick="removeImage(${i})">×</button>
+    </div>`).join('');
+}
+function removeImage(i) { uploadedImages.splice(i,1); renderImagePreviews(); }
+
+// ═══════════════════════════════════════════════════════════════
+// SAVE DATA
+// ═══════════════════════════════════════════════════════════════
+function saveData() {
+  const req = ['f_tanggal','f_shift','f_produk','f_lot','f_batch','f_ketua','f_waktu_mulai','f_waktu_selesai'];
+  for(const id of req) {
+    if(!document.getElementById(id)?.value) {
+      showToast('error','Form Tidak Lengkap','Harap isi semua field wajib (*)');
+      document.getElementById(id)?.focus(); return;
+    }
+  }
+  const stainless = [];
+  for(let i=1;i<=20;i++) {
+    const v = parseFloat(document.getElementById('stl-'+i)?.value);
+    stainless.push(isNaN(v) ? null : v);
+  }
+  const filled = stainless.filter(v=>v!==null);
+  if(filled.length === 0) { showToast('error','Data Kosong','Isi minimal satu data berat stainless'); return; }
+
+  const operators = ['f_op1','f_op2','f_op3','f_op4','f_op5'].map(id=>document.getElementById(id)?.value||'').filter(Boolean);
+  const totalBerat = filled.reduce((a,b)=>a+b, 0);
+  const entry = {
+    id: Date.now(),
+    tanggal: document.getElementById('f_tanggal').value,
+    shift: document.getElementById('f_shift').value,
+    produk: document.getElementById('f_produk').value,
+    lot: document.getElementById('f_lot').value,
+    batch: document.getElementById('f_batch').value,
+    ketua: document.getElementById('f_ketua').value,
+    operators, waktuMulai: document.getElementById('f_waktu_mulai').value,
+    waktuSelesai: document.getElementById('f_waktu_selesai').value,
+    stainless, totalBerat: parseFloat(totalBerat.toFixed(2)),
+    avgBerat: parseFloat((totalBerat/filled.length).toFixed(2)),
+    filledCount: filled.length,
+    keterangan: document.getElementById('f_keterangan')?.value || '',
+    images: uploadedImages.slice(0,5),
+    createdAt: new Date().toISOString()
+  };
+  mixingData.unshift(entry);
+  localStorage.setItem('mandom_mixing', JSON.stringify(mixingData));
+  showToast('success','Data Tersimpan!', `LOT ${entry.lot} — ${entry.produk} Batch ${entry.batch}`);
+  updateLogbookBadge();
+  resetForm();
+  setTimeout(() => navigate('logbook', document.querySelector('[data-page=logbook]')), 800);
+}
+
+function resetForm() {
+  ['f_tanggal','f_shift','f_produk','f_lot','f_batch','f_ketua','f_waktu_mulai','f_waktu_selesai',
+   'f_op1','f_op2','f_op3','f_op4','f_op5','f_keterangan'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.value = '';
+  });
+  for(let i=1;i<=20;i++) { const el=document.getElementById('stl-'+i); if(el) el.value=''; }
+  uploadedImages = [];
+  renderImagePreviews();
+  updateStainlessSummary();
+  // Set today's date & auto shift
+  const today = new Date();
+  document.getElementById('f_tanggal').value = today.toISOString().split('T')[0];
+  const now = today.getHours()*60+today.getMinutes();
+  const s1=timeToMins(settings.shift1), s2=timeToMins(settings.shift2), s3=timeToMins(settings.shift3);
+  const shiftEl = document.getElementById('f_shift');
+  if(now>=s1&&now<s2) shiftEl.value='Shift I (06:00–14:00)';
+  else if(now>=s2&&now<s3) shiftEl.value='Shift II (14:00–22:00)';
+  else shiftEl.value='Shift III (22:00–06:00)';
+}
+resetForm();
+
+function updateLotPrefix() {
+  const produk = document.getElementById('f_produk')?.value;
+  const lotEl = document.getElementById('f_lot');
+  if(produk && !lotEl.value) {
+    const prefix = produk.includes('Black') ? 'BLK' : 'BRN';
+    const y = new Date().getFullYear();
+    const existing = mixingData.filter(d=>d.produk===produk).length + 1;
+    lotEl.value = `${prefix}-${y}-${String(existing).padStart(3,'0')}`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+function getPeriodData(period, prodFilter) {
+  const now = new Date();
+  const cutoff = new Date();
+  if(period==='7d') cutoff.setDate(now.getDate()-7);
+  else if(period==='1m') cutoff.setMonth(now.getMonth()-1);
+  else if(period==='6m') cutoff.setMonth(now.getMonth()-6);
+  else if(period==='12m') cutoff.setFullYear(now.getFullYear()-1);
+  else cutoff.setFullYear(2000);
+  return mixingData.filter(d => {
+    const date = new Date(d.tanggal);
+    const inPeriod = date >= cutoff;
+    const matchProd = !prodFilter || prodFilter==='all' ||
+      (prodFilter==='BLACK' && d.produk==='THDP Black') ||
+      (prodFilter==='BROWN' && d.produk==='THDP Brown') ||
+      d.produk===prodFilter;
+    return inPeriod && matchProd;
+  });
+}
+
+function filterAll(type, val, el) {
+  if(type==='product') {
+    activeProdFilter = val;
+    document.querySelectorAll('.filter-bar .filter-btn').forEach(b=>{
+      if(['all','BLACK','BROWN'].some(v=>b.onclick?.toString().includes(`'${v}'`))) b.classList.remove('active');
+    });
+  } else {
+    activePeriodFilter = val;
+  }
+  el.classList.add('active');
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const data = getPeriodData(activePeriodFilter, activeProdFilter);
+  const blackData = getPeriodData(activePeriodFilter, 'BLACK');
+  const brownData = getPeriodData(activePeriodFilter, 'BROWN');
+  const totalBerat = data.reduce((a,b)=>a+b.totalBerat,0);
+  const avgBatch = data.length ? (totalBerat/data.length).toFixed(1) : 0;
+  const anomalies = data.filter(d=>d.keterangan&&d.keterangan.trim()).length;
+  document.getElementById('statTotalBatch').textContent = data.length;
+  document.getElementById('statTotalBerat').innerHTML = totalBerat.toFixed(1)+'<span style="font-size:14px;font-weight:400"> kg</span>';
+  document.getElementById('statAvgBatch').innerHTML = avgBatch+'<span style="font-size:14px;font-weight:400"> kg</span>';
+  document.getElementById('statAnomaly').textContent = anomalies;
+  // Product progress
+  const tBlack = settings.targetBlack || 30, tBrown = settings.targetBrown || 20;
+  const pctBlack = Math.min(100, Math.round(blackData.length/tBlack*100));
+  const pctBrown = Math.min(100, Math.round(brownData.length/tBrown*100));
+  document.getElementById('progressBlackPct').textContent = pctBlack+'%';
+  document.getElementById('progressBlackBar').style.width = pctBlack+'%';
+  document.getElementById('pbBlackBatch').textContent = blackData.length;
+  document.getElementById('pbBlackKg').textContent = blackData.reduce((a,b)=>a+b.totalBerat,0).toFixed(1)+' kg';
+  document.getElementById('pbBlackTarget').textContent = `${blackData.length} / ${tBlack} Batch`;
+  document.getElementById('progressBrownPct').textContent = pctBrown+'%';
+  document.getElementById('progressBrownBar').style.width = pctBrown+'%';
+  document.getElementById('pbBrownBatch').textContent = brownData.length;
+  document.getElementById('pbBrownKg').textContent = brownData.reduce((a,b)=>a+b.totalBerat,0).toFixed(1)+' kg';
+  document.getElementById('pbBrownTarget').textContent = `${brownData.length} / ${tBrown} Batch`;
+  // Chart
+  renderDashboardChart(data);
+  // Recent table
+  const recent = data.slice(0,8);
+  const tbody = document.getElementById('recentTableBody');
+  if(!recent.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-title">Belum ada data</div></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = recent.map(d=>`
+    <tr>
+      <td>${formatDate(d.tanggal)}</td>
+      <td style="font-size:12px">${d.shift.split('(')[0].trim()}</td>
+      <td class="td-mono">${d.lot}</td>
+      <td>${productPill(d.produk)}</td>
+      <td style="font-weight:600">Batch ${d.batch}</td>
+      <td>${d.ketua}</td>
+      <td style="font-family:'DM Mono',monospace;font-weight:600">${d.totalBerat} kg</td>
+      <td>${d.keterangan ? '<span class="anomaly-flag">⚠ Abnormal</span>' : '<span class="normal-flag">✓ Normal</span>'}</td>
+    </tr>`).join('');
+}
+
+function renderDashboardChart(data) {
+  const ctx = document.getElementById('dashboardChart').getContext('2d');
+  if(dashChart) dashChart.destroy();
+  if(!data.length) { return; }
+  const sorted = [...data].sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal));
+  const labels = sorted.map(d=>`${formatDate(d.tanggal)} B${d.batch}`);
+  const vals = sorted.map(d=>d.totalBerat);
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  const gridColor = isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.06)';
+  const textColor = isDark?'#8b949e':'#57606a';
+  dashChart = new Chart(ctx, {
+    type:'line',
+    data: {
+      labels,
+      datasets:[{
+        label:'Berat Total (kg)',
+        data: vals,
+        borderColor:'#2da44e', backgroundColor:'rgba(45,164,78,0.1)',
+        borderWidth:2, pointRadius:4, pointBackgroundColor:'#2da44e',
+        tension:0.3, fill:true
+      },{
+        label:'Target Min (38 kg)', data: Array(vals.length).fill(38),
+        borderColor:'rgba(191,135,0,0.5)', borderWidth:1, borderDash:[5,5],
+        pointRadius:0, fill:false
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ labels:{ color:textColor, font:{size:11} } } },
+      scales:{
+        x:{ grid:{color:gridColor}, ticks:{color:textColor,font:{size:10},maxRotation:45} },
+        y:{ grid:{color:gridColor}, ticks:{color:textColor,font:{size:11}}, beginAtZero:false }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LOGBOOK
+// ═══════════════════════════════════════════════════════════════
+function renderLogbook() {
+  const search = (document.getElementById('logbookSearch')?.value||'').toLowerCase();
+  const fprod = document.getElementById('logbookFilterProd')?.value||'';
+  const fshift = document.getElementById('logbookFilterShift')?.value||'';
+  const fbatch = document.getElementById('logbookFilterBatch')?.value||'';
+  let filtered = mixingData.filter(d=>{
+    const matchSearch = !search || d.lot.toLowerCase().includes(search)||d.ketua.toLowerCase().includes(search)||d.produk.toLowerCase().includes(search);
+    const matchProd = !fprod || d.produk===fprod;
+    const matchShift = !fshift || d.shift===fshift;
+    const matchBatch = !fbatch || d.batch===fbatch;
+    return matchSearch&&matchProd&&matchShift&&matchBatch;
+  });
+  document.getElementById('logbookCountLabel').textContent = `${filtered.length} entri`;
+  const tbody = document.getElementById('logbookTableBody');
+  if(!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="13"><div class="empty-state"><div class="empty-state-icon">🗂️</div><div class="empty-state-title">Tidak ada data ditemukan</div><div class="empty-state-desc">Coba ubah filter atau input data baru</div></div></td></tr>';
+    return;
+  }
+  const min=settings.weightMin||1.90, max=settings.weightMax||2.00;
+  tbody.innerHTML = filtered.map((d,i)=>{
+    const pct = Math.min(100, Math.round(d.filledCount/20*100));
+    const pctColor = pct>=100?'progress-green':pct>=50?'progress-blue':'progress-amber';
+    return `<tr>
+      <td style="color:var(--text-muted);font-size:12px">${i+1}</td>
+      <td>${formatDate(d.tanggal)}</td>
+      <td style="font-size:11.5px;white-space:nowrap">${d.shift.split('(')[0].trim()}</td>
+      <td class="td-mono">${d.lot}</td>
+      <td>${productPill(d.produk)}</td>
+      <td style="font-weight:600">Batch ${d.batch}</td>
+      <td>${d.ketua}</td>
+      <td style="font-size:12px;white-space:nowrap">${d.waktuMulai}–${d.waktuSelesai}</td>
+      <td style="font-family:'DM Mono',monospace;font-weight:700">${d.totalBerat} kg</td>
+      <td style="font-size:12px">${d.filledCount}/20</td>
+      <td class="progress-cell">
+        <div class="progress-cell-inner">
+          <div class="progress-cell-bar"><div class="progress-bar-wrap" style="height:6px"><div class="progress-bar ${pctColor}" style="width:${pct}%"></div></div></div>
+          <span class="progress-pct">${pct}%</span>
+        </div>
+      </td>
+      <td>${d.keterangan?'<span class="anomaly-flag">⚠ Abnormal</span>':'<span class="normal-flag">✓ Normal</span>'}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn btn-sm" onclick="showDetail(${d.id})">Detail</button>
+          <button class="btn btn-sm" style="color:var(--accent-red)" onclick="deleteEntry(${d.id})">Hapus</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function updateLogbookBadge() {
+  document.getElementById('logbookCount').textContent = mixingData.length;
+}
+updateLogbookBadge();
+
+function showDetail(id) {
+  const d = mixingData.find(x=>x.id===id);
+  if(!d) return;
+  currentModalId = id;
+  document.getElementById('modalTitle').textContent = `Detail Mixing — LOT ${d.lot}`;
+  const min=settings.weightMin||1.90, max=settings.weightMax||2.00;
+  const stainlessHtml = d.stainless.map((v,i)=>{
+    if(v===null) return '';
+    const ok = v>=min&&v<=max;
+    const cl = ok?'badge-green':v<min?'badge-amber':'badge-red';
+    return `<div style="text-align:center;padding:6px 4px;background:var(--bg-primary);border-radius:6px;border:1px solid var(--border)">
+      <div style="font-size:9px;color:var(--text-muted);font-weight:600">STL ${String(i+1).padStart(2,'0')}</div>
+      <div class="stat-badge ${cl}" style="margin-top:3px;font-size:11px">${v.toFixed(2)}</div>
+    </div>`;
+  }).join('');
+  const imgHtml = d.images&&d.images.length ? d.images.map(src=>`<img src="${src}" style="width:80px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--border)">`).join('') : '<span style="font-size:12px;color:var(--text-muted)">Tidak ada foto</span>';
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px">Tanggal</div><div style="font-weight:600;margin-top:3px">${formatDate(d.tanggal)}</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px">Shift</div><div style="font-weight:600;margin-top:3px">${d.shift}</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px">No. LOT</div><div style="font-weight:600;font-family:'DM Mono',monospace;margin-top:3px">${d.lot}</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px">Produk</div><div style="margin-top:3px">${productPill(d.produk)}</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px">Batch</div><div style="font-weight:600;margin-top:3px">Batch ${d.batch}</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px">Ketua Regu</div><div style="font-weight:600;margin-top:3px">${d.ketua}</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px">Operator</div><div style="font-size:12px;margin-top:3px">${d.operators.join(', ')||'—'}</div></div>
+      <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px">Waktu</div><div style="font-weight:600;margin-top:3px">${d.waktuMulai} – ${d.waktuSelesai}</div></div>
+    </div>
+    <div style="background:var(--bg-primary);border-radius:8px;padding:12px;margin-bottom:14px">
+      <div style="font-size:11px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Hasil Stainless</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">${stainlessHtml}</div>
+      <div style="margin-top:10px;display:flex;gap:16px;font-size:12px">
+        <span>Total: <strong>${d.totalBerat} kg</strong></span>
+        <span>Avg: <strong>${d.avgBerat} kg</strong></span>
+        <span>Terisi: <strong>${d.filledCount}/20</strong></span>
+      </div>
+    </div>
+    ${d.keterangan?`<div style="background:var(--accent-red-light);border:1px solid rgba(207,34,46,0.15);border-radius:8px;padding:12px;margin-bottom:14px"><div style="font-size:11px;color:var(--accent-red);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">⚠ Temuan Abnormal</div><div style="font-size:13px;color:var(--text-primary)">${d.keterangan}</div></div>`:''}
+    <div><div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:8px">Dokumentasi Foto</div><div style="display:flex;gap:6px;flex-wrap:wrap">${imgHtml}</div></div>
+  `;
+  document.getElementById('modalDetail').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function deleteFromModal() { if(currentModalId) { deleteEntry(currentModalId); closeModal('modalDetail'); } }
+function deleteEntry(id) {
+  if(!confirm('Hapus entri ini?')) return;
+  mixingData = mixingData.filter(d=>d.id!==id);
+  localStorage.setItem('mandom_mixing', JSON.stringify(mixingData));
+  updateLogbookBadge(); renderLogbook(); renderDashboard();
+  showToast('info','Entri Dihapus','Data berhasil dihapus dari logbook');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TREND
+// ═══════════════════════════════════════════════════════════════
+function filterTrend(p,el) { trendPeriod=p; el.closest('.filter-bar').querySelectorAll('.filter-btn').forEach(b=>{if(['7d','1m','6m','12m'].some(v=>b.onclick?.toString().includes(`'${v}'`)))b.classList.remove('active')}); el.classList.add('active'); renderTrend(); }
+function filterTrendProd(p,el) { trendProd=p; el.closest('.filter-bar').querySelectorAll('.filter-btn').forEach(b=>{if(['all','BLACK','BROWN'].some(v=>b.onclick?.toString().includes(`'${v}'`)))b.classList.remove('active')}); el.classList.add('active'); renderTrend(); }
+
+function renderTrend() {
+  const data = getPeriodData(trendPeriod, trendProd);
+  const total = data.reduce((a,b)=>a+b.totalBerat,0);
+  const avg = data.length ? (total/data.length).toFixed(1) : 0;
+  const anom = data.filter(d=>d.keterangan&&d.keterangan.trim()).length;
+  document.getElementById('trendStatBatch').textContent = data.length;
+  document.getElementById('trendStatKg').innerHTML = total.toFixed(1)+'<span style="font-size:14px"> kg</span>';
+  document.getElementById('trendStatAvg').innerHTML = avg+'<span style="font-size:14px"> kg</span>';
+  document.getElementById('trendStatAnom').textContent = anom;
+  const sorted = [...data].sort((a,b)=>new Date(a.tanggal)-new Date(b.tanggal));
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  const gridColor = isDark?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.06)';
+  const textColor = isDark?'#8b949e':'#57606a';
+  // Trend chart 1
+  const ctx1 = document.getElementById('trendChart1').getContext('2d');
+  if(trendChart1Inst) trendChart1Inst.destroy();
+  trendChart1Inst = new Chart(ctx1, {
+    type:'bar',
+    data:{
+      labels: sorted.map(d=>`${formatDate(d.tanggal)} B${d.batch}`),
+      datasets:[{
+        label:'Berat Total (kg)', data: sorted.map(d=>d.totalBerat),
+        backgroundColor: sorted.map(d=>d.produk==='THDP Black'?'rgba(26,26,26,0.8)':'rgba(123,79,46,0.7)'),
+        borderRadius:4, borderSkipped:false
+      },{
+        label:'Target Min', type:'line', data: Array(sorted.length).fill(38),
+        borderColor:'rgba(191,135,0,0.6)', borderWidth:1.5, borderDash:[4,4],
+        pointRadius:0, fill:false
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:textColor,font:{size:11}}}},scales:{x:{grid:{color:gridColor},ticks:{color:textColor,font:{size:10},maxRotation:45}},y:{grid:{color:gridColor},ticks:{color:textColor,font:{size:11}}}}}
+  });
+  // Pie chart — product dist
+  const ctx2 = document.getElementById('trendChart2').getContext('2d');
+  if(trendChart2Inst) trendChart2Inst.destroy();
+  const blackCount = data.filter(d=>d.produk==='THDP Black').length;
+  const brownCount = data.filter(d=>d.produk==='THDP Brown').length;
+  trendChart2Inst = new Chart(ctx2,{type:'doughnut',data:{labels:['THDP Black','THDP Brown'],datasets:[{data:[blackCount,brownCount],backgroundColor:['#1a1a1a','#7b4f2e'],borderWidth:2,borderColor:isDark?'#161b22':'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:textColor,font:{size:11}},position:'bottom'}}}});
+  // Shift dist
+  const ctx3 = document.getElementById('trendChart3').getContext('2d');
+  if(trendChart3Inst) trendChart3Inst.destroy();
+  const s1c=data.filter(d=>d.shift.includes('I (')||d.shift.startsWith('Shift I')).length;
+  const s2c=data.filter(d=>d.shift.includes('II (')||d.shift.startsWith('Shift II')).length;
+  const s3c=data.filter(d=>d.shift.includes('III (')||d.shift.startsWith('Shift III')).length;
+  trendChart3Inst = new Chart(ctx3,{type:'doughnut',data:{labels:['Shift I','Shift II','Shift III'],datasets:[{data:[s1c,s2c,s3c],backgroundColor:['#2da44e','#0969da','#8250df'],borderWidth:2,borderColor:isDark?'#161b22':'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:textColor,font:{size:11}},position:'bottom'}}}});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════════
+function applySettings() {
+  document.getElementById('settCompanyName').value = settings.companyName || 'PT Mandom Indonesia Tbk';
+  document.getElementById('settAreaLabel').value = settings.areaLabel || 'Mixing-Log Activities · Area B062 THDP';
+  document.getElementById('settWeightMin').value = settings.weightMin || 1.90;
+  document.getElementById('settWeightMax').value = settings.weightMax || 2.00;
+  document.getElementById('settTargetBlack').value = settings.targetBlack || 30;
+  document.getElementById('settTargetBrown').value = settings.targetBrown || 20;
+  document.getElementById('settShift1Start').value = settings.shift1 || '06:00';
+  document.getElementById('settShift2Start').value = settings.shift2 || '14:00';
+  document.getElementById('settShift3Start').value = settings.shift3 || '22:00';
+  if(settings.darkMode) {
+    document.documentElement.setAttribute('data-theme','dark');
+    document.getElementById('settDarkMode').checked = true;
+  }
+  if(settings.logoUrl) {
+    document.getElementById('sidebarLogoImg').src = settings.logoUrl;
+    document.getElementById('sidebarLogoImg').style.display = 'block';
+    document.getElementById('logoPlaceholder').style.display = 'none';
+    document.getElementById('logoSettingsPreview').src = settings.logoUrl;
+    document.getElementById('logoSettingsPreview').style.display = 'block';
+    document.getElementById('logoSettingsPlaceholder').style.display = 'none';
+  }
+  updateSidebarInfo();
+}
+function saveSettings() {
+  settings.weightMin = parseFloat(document.getElementById('settWeightMin')?.value) || 1.90;
+  settings.weightMax = parseFloat(document.getElementById('settWeightMax')?.value) || 2.00;
+  settings.targetBlack = parseInt(document.getElementById('settTargetBlack')?.value) || 30;
+  settings.targetBrown = parseInt(document.getElementById('settTargetBrown')?.value) || 20;
+  settings.shift1 = document.getElementById('settShift1Start')?.value || '06:00';
+  settings.shift2 = document.getElementById('settShift2Start')?.value || '14:00';
+  settings.shift3 = document.getElementById('settShift3Start')?.value || '22:00';
+  localStorage.setItem('mandom_settings', JSON.stringify(settings));
+}
+function updateSidebarInfo() {
+  const name = document.getElementById('settCompanyName')?.value;
+  const area = document.getElementById('settAreaLabel')?.value;
+  if(name) { settings.companyName=name; document.getElementById('sidebarCompanyName').textContent=name; }
+  if(area) { settings.areaLabel=area; document.getElementById('sidebarAreaLabel').textContent=area; }
+  localStorage.setItem('mandom_settings',JSON.stringify(settings));
+}
+function handleLogoChange(evt) {
+  const file = evt.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const url = e.target.result;
+    settings.logoUrl = url;
+    localStorage.setItem('mandom_settings',JSON.stringify(settings));
+    document.getElementById('sidebarLogoImg').src = url;
+    document.getElementById('sidebarLogoImg').style.display = 'block';
+    document.getElementById('logoPlaceholder').style.display = 'none';
+    const prev = document.getElementById('logoSettingsPreview');
+    const ph = document.getElementById('logoSettingsPlaceholder');
+    if(prev) { prev.src=url; prev.style.display='block'; }
+    if(ph) ph.style.display='none';
+    showToast('success','Logo Diperbarui','Logo perusahaan berhasil diubah');
+  };
+  reader.readAsDataURL(file);
+}
+function removeLogo() {
+  settings.logoUrl='';
+  localStorage.setItem('mandom_settings',JSON.stringify(settings));
+  document.getElementById('sidebarLogoImg').style.display='none';
+  document.getElementById('logoPlaceholder').style.display='flex';
+  const prev = document.getElementById('logoSettingsPreview');
+  const ph = document.getElementById('logoSettingsPlaceholder');
+  if(prev) prev.style.display='none';
+  if(ph) ph.style.display='flex';
+}
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  if(isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    settings.darkMode=false;
+    document.getElementById('settDarkMode').checked=false;
+  } else {
+    document.documentElement.setAttribute('data-theme','dark');
+    settings.darkMode=true;
+    document.getElementById('settDarkMode').checked=true;
+  }
+  localStorage.setItem('mandom_settings',JSON.stringify(settings));
+}
+function clearAllData() {
+  if(!confirm('Hapus SEMUA data logbook? Tindakan ini tidak bisa diurungkan.')) return;
+  mixingData=[]; localStorage.setItem('mandom_mixing','[]');
+  updateLogbookBadge(); renderDashboard(); renderLogbook();
+  showToast('info','Data Dihapus','Semua data logbook telah dihapus');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════════════
+function exportData() {
+  if(!mixingData.length) { showToast('error','Tidak Ada Data','Belum ada data untuk diekspor'); return; }
+  const headers = ['ID','Tanggal','Shift','Produk','No.LOT','Batch','Ketua Regu','Operator','Waktu Mulai','Waktu Selesai','Total Berat (kg)','Avg Berat (kg)','Stainless Terisi','Keterangan'];
+  const rows = mixingData.map(d=>[d.id,d.tanggal,`"${d.shift}"`,`"${d.produk}"`,d.lot,d.batch,`"${d.ketua}"`,`"${d.operators.join('; ')}"`,d.waktuMulai,d.waktuSelesai,d.totalBerat,d.avgBerat,d.filledCount,`"${d.keterangan?.replace(/"/g,"'")||''}"`]);
+  const csv = [headers.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`Mandom_MixingLog_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('success','Export Berhasil',`${mixingData.length} entri diekspor ke CSV`);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════
+function showToast(type, title, sub) {
+  const icons = { success:'✅', error:'❌', info:'ℹ️', warning:'⚠️' };
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<div class="toast-icon">${icons[type]||'📢'}</div><div class="toast-text"><div class="toast-title">${title}</div><div class="toast-sub">${sub}</div></div>`;
+  container.appendChild(toast);
+  setTimeout(()=>toast.remove(), 3500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+function formatDate(d) {
+  if(!d) return '—';
+  const date = new Date(d+'T00:00:00');
+  return date.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+}
+function productPill(p) {
+  if(p==='THDP Black') return '<span class="product-pill pill-black">⬛ THDP Black</span>';
+  if(p==='THDP Brown') return '<span class="product-pill pill-brown">🟫 THDP Brown</span>';
+  return `<span class="product-pill" style="background:var(--bg-tertiary)">${p}</span>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+applySettings();
+renderDashboard();
+updateLogbookBadge();
+
+// Close modal on overlay click
+document.getElementById('modalDetail').addEventListener('click', function(e) {
+  if(e.target===this) closeModal('modalDetail');
+});
+
+// Add sample data if empty for demo
+if(mixingData.length === 0) {
+  const sampleData = [
+    {id:1000,tanggal:'2025-04-01',shift:'Shift I (06:00–14:00)',produk:'THDP Black',lot:'BLK-2025-001',batch:'I',ketua:'Ahmad Yusuf',operators:['Budi Santoso','Citra Dewi'],waktuMulai:'07:00',waktuSelesai:'09:30',stainless:[1.95,1.98,1.92,1.96,1.99,1.93,1.97,1.95,1.94,1.96,1.92,1.98,1.95,1.97,1.93,1.96,1.94,1.99,1.95,1.97],totalBerat:39.12,avgBerat:1.96,filledCount:20,keterangan:'',images:[],createdAt:'2025-04-01T09:30:00'},
+    {id:1001,tanggal:'2025-04-01',shift:'Shift I (06:00–14:00)',produk:'THDP Brown',lot:'BRN-2025-001',batch:'I',ketua:'Rina Kusuma',operators:['Dedi Prasetyo','Eko Wijaya'],waktuMulai:'10:00',waktuSelesai:'12:15',stainless:[1.88,1.95,1.97,1.92,1.96,1.90,1.94,1.98,1.92,1.95,null,null,null,null,null,null,null,null,null,null],totalBerat:19.37,avgBerat:1.94,filledCount:10,keterangan:'Mesin sempat berhenti 5 menit karena kendala teknis',images:[],createdAt:'2025-04-01T12:15:00'},
+    {id:1002,tanggal:'2025-04-02',shift:'Shift II (14:00–22:00)',produk:'THDP Black',lot:'BLK-2025-002',batch:'II',ketua:'Ahmad Yusuf',operators:['Fia Putri'],waktuMulai:'14:30',waktuSelesai:'16:45',stainless:[1.96,1.99,1.93,1.97,1.95,1.92,1.98,1.96,1.94,1.97,1.95,1.93,1.99,1.96,1.94,1.97,1.95,1.93,1.96,1.98],totalBerat:39.23,avgBerat:1.96,filledCount:20,keterangan:'',images:[],createdAt:'2025-04-02T16:45:00'},
+    {id:1003,tanggal:'2025-04-03',shift:'Shift I (06:00–14:00)',produk:'THDP Brown',lot:'BRN-2025-002',batch:'I',ketua:'Rina Kusuma',operators:['Dedi Prasetyo'],waktuMulai:'07:30',waktuSelesai:'10:00',stainless:[1.95,1.97,1.92,1.96,1.98,1.94,1.96,1.93,1.97,1.95,1.92,1.98,1.94,1.97,1.95,null,null,null,null,null],totalBerat:29.35,avgBerat:1.96,filledCount:15,keterangan:'',images:[],createdAt:'2025-04-03T10:00:00'},
+    {id:1004,tanggal:'2025-04-04',shift:'Shift III (22:00–06:00)',produk:'THDP Black',lot:'BLK-2025-003',batch:'I',ketua:'Hadi Nugroho',operators:['Ivan Surya','Joko Susanto'],waktuMulai:'22:00',waktuSelesai:'00:30',stainless:[1.94,1.97,1.95,1.99,1.92,1.96,1.93,1.98,1.95,1.97,1.94,1.96,1.92,1.98,1.95,1.97,1.93,1.96,1.94,1.99],totalBerat:39.20,avgBerat:1.96,filledCount:20,keterangan:'',images:[],createdAt:'2025-04-04T00:30:00'},
+  ];
+  mixingData = sampleData;
+  localStorage.setItem('mandom_mixing', JSON.stringify(mixingData));
+  updateLogbookBadge();
+  renderDashboard();
+}
+</script>
+</body>
+</html>
